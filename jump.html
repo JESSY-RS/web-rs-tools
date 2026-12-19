@@ -6,55 +6,19 @@
 <link rel="shortcut icon" href="icon/favicon.ico">
 <link rel="apple-touch-icon" href="icon/favicon.ico">
 <title>接続先を自動判定中...</title>
-<style>
-  body{background:#2A2A2A;color:#eee;font-family:sans-serif;text-align:center;padding-top:25vh;}
-  h3{color:#50b4f0;}
-  a.btn{display:inline-block;margin:8px;padding:12px 20px;border-radius:8px;background:#3a3a3a;color:#eee;text-decoration:none;border:1px solid #555;}
-  #msg{color:#aaa;font-size:14px;}
-</style>
 </head>
-<body>
-  <h3>🔄 接続先を自動判定中...</h3>
-  <p id="msg"></p>
-  <p>
-    <a class="btn" id="btnL" href="#">🏠 家（ローカル）</a>
-    <a class="btn" id="btnV" href="#">🌐 外（VPN）</a>
-  </p>
+<body style="background:#2A2A2A;color:#eee;font-family:sans-serif;text-align:center;padding-top:30vh;">
+  <h3 style="color:#50b4f0;">🔄 接続先を自動判定中...</h3>
   <script>
     const p = new URLSearchParams(location.search);
     const localIp = p.get('l');
     const vpnIp   = p.get('v');
-    // ローカルの応答を待つ時間（ミリ秒）。&t=8000 のように上書き可
-    const waitMs  = parseInt(p.get('t') || '5000', 10);
     const path    = "/web-rs-tools/index.html";
-    const msg     = document.getElementById('msg');
 
-    let timer = null;
-    const go = (url) => { clearTimeout(timer); location.replace(url); };
-
-    function start() {
-      if (!localIp || !vpnIp) { msg.textContent = 'URLに l= と v= を指定してください'; return; }
-      const localUrl = `http://${localIp}${path}`;
-      const vpnUrl   = `http://${vpnIp}${path}`;
-      document.getElementById('btnL').href = localUrl;
-      document.getElementById('btnV').href = vpnUrl;
-
-      // 回線の種類（Android版Chromeで取得可。取れない環境では undefined）
-      const type = navigator.connection && navigator.connection.type;
-
-      // モバイル回線ならローカルは絶対に届かないので、すぐVPNへ
-      if (type === 'cellular') { msg.textContent = 'モバイル回線 → VPNへ'; go(vpnUrl); return; }
-
-      // Wi-Fi（または不明）ならローカルを試し、応答がなければVPNへ。
-      // 外でテザリング中もWi-Fi扱いになるため、待ち時間での切り替えは残す
-      msg.textContent = `${type || '回線不明'}：${localIp} に接続中…（${waitMs / 1000}秒で応答がなければ ${vpnIp} へ）`;
-      clearTimeout(timer);
-      timer = setTimeout(() => go(vpnUrl), waitMs);
-      // replace にして履歴にこのページを残さない（戻るでまた転送されるのを防ぐ）
-      location.replace(localUrl);
+    if (localIp && vpnIp) {
+      setTimeout(() => location.replace(`http://${vpnIp}${path}`), 1500);
+      location.href = `http://${localIp}${path}`;
     }
-
-    start();
   </script>
 </body>
 </html>
