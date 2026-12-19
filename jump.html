@@ -38,17 +38,22 @@
       const vpnUrl   = `http://${vpnIp}${path}`;
       document.getElementById('btnL').href = localUrl;
       document.getElementById('btnV').href = vpnUrl;
-      msg.textContent = `${localIp} に接続中…（${waitMs / 1000}秒で応答がなければ ${vpnIp} へ）`;
 
-      // 以前は1.5秒で切り替えていたため、家でもローカルの応答
-      // （ChromeのHTTPS自動アップグレード待ちなど）が間に合わずVPNになっていた
+      // 回線の種類（Android版Chromeで取得可。取れない環境では undefined）
+      const type = navigator.connection && navigator.connection.type;
+
+      // モバイル回線ならローカルは絶対に届かないので、すぐVPNへ
+      if (type === 'cellular') { msg.textContent = 'モバイル回線 → VPNへ'; go(vpnUrl); return; }
+
+      // Wi-Fi（または不明）ならローカルを試し、応答がなければVPNへ。
+      // 外でテザリング中もWi-Fi扱いになるため、待ち時間での切り替えは残す
+      msg.textContent = `${type || '回線不明'}：${localIp} に接続中…（${waitMs / 1000}秒で応答がなければ ${vpnIp} へ）`;
       clearTimeout(timer);
       timer = setTimeout(() => go(vpnUrl), waitMs);
-      location.href = localUrl;
+      // replace にして履歴にこのページを残さない（戻るでまた転送されるのを防ぐ）
+      location.replace(localUrl);
     }
 
-    // 戻るボタンでこのページに戻ったとき（bfcache）も再判定
-    window.addEventListener('pageshow', (e) => { if (e.persisted) start(); });
     start();
   </script>
 </body>
